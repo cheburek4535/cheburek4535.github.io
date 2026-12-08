@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Алексей Вохтомин — Backend (Kotlin / Java) &amp; Data Engineer</title>
+  <meta name="description" content="Алексей Вохтомин — Backend-разработчик (Kotlin, Java, Spring Boot, PostgreSQL) и Data Engineer (Python, SQL, Apache Kafka, Airflow, ClickHouse). Санкт-Петербург / Remote." />
+
+  <!-- Шрифты Inter и JetBrains Mono с мгновенным фоллбэком на системные -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          },
+          colors: {
+            obsidian: {
+              950: '#060911',
+              900: '#0B1120',
+              850: '#10182B',
+              800: '#162038'
+            }
+          },
+          keyframes: {
+            flowPacket: {
+              '0%': { transform: 'translateX(-100%)', opacity: '0' },
+              '20%': { opacity: '1' },
+              '80%': { opacity: '1' },
+              '100%': { transform: 'translateX(220%)', opacity: '0' }
+            },
+            flowPacketV: {
+              '0%': { transform: 'translateY(-100%)', opacity: '0' },
+              '20%': { opacity: '1' },
+              '80%': { opacity: '1' },
+              '100%': { transform: 'translateY(220%)', opacity: '0' }
+            },
+            blinkCursor: {
+              '0%, 49%': { opacity: '1' },
+              '50%, 100%': { opacity: '0' }
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '0.45' },
+              '50%': { opacity: '0.85' }
+            }
+          },
+          animation: {
+            'flow-packet': 'flowPacket 2.2s linear infinite',
+            'flow-packet-v': 'flowPacketV 2.2s linear infinite',
+            'blink-cursor': 'blinkCursor 1.1s steps(1) infinite',
+            'pulse-glow': 'pulseGlow 3.2s ease-in-out infinite'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Инициализация темы до отрисовки страницы, чтобы избежать мигания -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('av_theme');
+        if (saved === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+
+  <!-- Минимальный CSS для инженерной сетки, анимаций появления при скролле и скроллбара -->
+  <style>
+    /* Инженерная сетка на фоне */
+    .bg-engineering-grid {
+      background-size: 32px 32px;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+    }
+    html:not(.dark) .bg-engineering-grid {
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+    }
+
+    /* Плавные анимации появления блоков при скролле */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Уважение системной настройки уменьшенного движения */
+    @media (prefers-reduced-motion: reduce) {
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      .animate-flow-packet,
+      .animate-flow-packet-v,
+      .animate-pulse-glow {
+        animation: none !important;
+      }
+    }
+
+    /* Аккуратный скроллбар для блоков кода */
+    .code-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .code-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .code-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+
+    /* Подсветка активного узла пайплайна */
+    .node-active-de {
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.65), 0 0 24px -4px rgba(34, 211, 238, 0.28);
+    }
+    .node-active-jvm {
+      box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.7), 0 0 24px -4px rgba(139, 92, 246, 0.3);
+    }
+
+    /* Стили для печати / сохранения страницы в PDF */
+    @media print {
+      header, #scroll-progress, #toast-container, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-obsidian-950 dark:text-slate-100 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden transition-colors duration-300">
+
+  <!-- Тонкая полоска прогресса чтения в самом верху -->
+  <div id="scroll-progress" class="fixed top-0 left-0 h-[2px] w-0 bg-gradient-to-r from-cyan-400 via-indigo-500 to-emerald-400 z-50 transition-[width] duration-75"></div>
+
+  <!-- Декоративная инженерная сетка и мягкое фоновое свечение -->
+  <div class="fixed inset-0 bg-engineering-grid pointer-events-none -z-20"></div>
+  <div class="fixed top-[-120px] left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full bg-gradient-to-r from-cyan-500/10 via-indigo-500/10 to-emerald-500/10 dark:from-cyan-500/12 dark:via-violet-600/12 dark:to-emerald-500/10 blur-3xl pointer-events-none -z-10 animate-pulse-glow"></div>
+
+  <!-- ==================== НАВИГАЦИЯ ==================== -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-slate-50/80 dark:bg-obsidian-950/80 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-300">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+
+      <!-- Бренд / Командная строка -->
+      <a href="#top" class="flex items-center gap-2.5 group rounded-lg py-1.5 pr-2 focus:outline-none focus:ring-2 focus:ring-cyan-500/50">
+        <span class="w-8 h-8 rounded-lg bg-slate-900 dark:bg-slate-800/90 border border-slate-700/80 flex items-center justify-center font-mono text-xs font-semibold text-cyan-400 group-hover:border-cyan-400/60 transition-colors">
+          AV
+        </span>
+        <div class="flex flex-col leading-tight">
+          <span class="font-mono text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+            vokhtomin<span class="text-cyan-500 dark:text-cyan-400">.dev</span>
+          </span>
+          <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400 hidden sm:inline">
+            ~/kotlin-jvm-data
+          </span>
+        </div>
+      </a>
+
+      <!-- Десктопное меню -->
+      <nav aria-label="Основная навигация" class="hidden md:flex items-center gap-1">
+        <a href="#architecture" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors">Архитектура</a>
+        <a href="#experience" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors">Опыт</a>
+        <a href="#projects" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors">Системы</a>
+        <a href="#stack" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors">Стек</a>
+        <a href="#contacts" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors">Контакты</a>
+      </nav>
+
+      <!-- Правые кнопки управления -->
+      <div class="flex items-center gap-2">
+        <!-- Переключатель темы -->
+        <button id="theme-toggle" type="button" aria-label="Переключить тему" title="Переключить тему"
+          class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 hover:border-cyan-500/50 hover:text-cyan-600 dark:hover:text-cyan-400 transition-all">
+          <!-- Солнце (показывается в тёмной теме) -->
+          <svg class="w-4 h-4 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364-1.414-1.414M7.05 7.05 5.636 5.636m12.728 0-1.414 1.414M7.05 16.95l-1.414 1.414M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
+          </svg>
+          <!-- Луна (показывается в светлой теме) -->
+          <svg class="w-4 h-4 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+          </svg>
+        </button>
+
+        <!-- Кнопка PDF резюме -->
+        <a href="./resume.pdf" download="resume_alexey_vokhtomin.pdf" id="nav-pdf-btn"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono font-medium border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-obsidian-900 text-slate-700 dark:text-slate-200 hover:border-cyan-500/60 hover:text-cyan-600 dark:hover:text-cyan-300 transition-all">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+          </svg>
+          <span>resume.pdf</span>
+        </a>
+
+        <!-- Кнопка Telegram -->
+        <a href="https://t.me/niperc999" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-cyan-400 font-semibold transition-all shadow-sm">
+          <span>@niperc999</span>
+        </a>
+
+        <!-- Мобильное меню (кнопка) -->
+        <button id="mobile-menu-btn" type="button" aria-label="Открыть меню" aria-expanded="false"
+          class="md:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-obsidian-900 text-slate-700 dark:text-slate-200">
+          <svg id="menu-icon-open" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <svg id="menu-icon-close" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Мобильный дровер -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800/80 bg-slate-50/95 dark:bg-obsidian-950/95 backdrop-blur-xl">
+      <div class="px-4 py-3 flex flex-col gap-1">
+        <a href="#architecture" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/60">Архитектура &amp; Lab</a>
+        <a href="#experience" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/60">Коммерческий опыт</a>
+        <a href="#projects" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/60">Ключевые системы</a>
+        <a href="#stack" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/60">Технический стек</a>
+        <a href="#contacts" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/60">Контакты</a>
+        <a href="./resume.pdf" download="resume_alexey_vokhtomin.pdf" class="mt-1 px-3 py-2.5 rounded-xl text-sm font-mono font-medium text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 text-center">
+          Скачать resume.pdf
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== ОСНОВНОЙ КОНТЕНТ ==================== -->
+  <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-20 space-y-24 sm:space-y-28">
+
+    <!-- ==================== HERO СЕКЦИЯ ==================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+
+      <!-- Левая колонка: позиционирование и CTA -->
+      <div class="lg:col-span-7 space-y-6">
+        <!-- Статус-индикатор -->
+        <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-mono">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span>status: open_to_work</span>
+          <span class="text-emerald-500/50">|</span>
+          <span>СПб / Remote · 5/2 (ИОМ) · НПД</span>
+        </div>
+
+        <!-- Заголовок -->
+        <div class="space-y-3">
+          <h1 class="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight leading-[1.08] text-slate-900 dark:text-white">
+            Алексей Вохтомин
+          </h1>
+          <p class="text-lg sm:text-xl font-semibold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 via-indigo-600 to-violet-600 dark:from-cyan-400 dark:via-sky-300 dark:to-violet-400">
+            Backend-разработчик (Kotlin / Java) · Data Engineering
+          </p>
+        </div>
+
+        <!-- Краткое инженерное описание -->
+        <p class="text-base sm:text-[1.05rem] leading-relaxed text-slate-600 dark:text-slate-300 max-w-2xl">
+          Проектирую серверные сервисы на <span class="font-medium text-slate-900 dark:text-white">JVM (Kotlin, Java, Spring Boot)</span> и сквозные пайплайны данных (<span class="font-medium text-slate-900 dark:text-white">Python, SQL, Kafka, Airflow, PostgreSQL, ClickHouse</span>). Имею коммерческий опыт разработки и поддержки продуктов в IT-колледже IThub SPB. Разбираюсь в том, как код ведёт себя под капотом — от памяти JVM и блокировок до транзакций и планов запросов в БД.
+        </p>
+
+        <!-- Кнопки действий -->
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a href="https://t.me/niperc999" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 dark:bg-cyan-500 dark:hover:bg-cyan-400 text-white dark:text-slate-950 font-semibold text-sm transition-all shadow-lg shadow-cyan-500/20">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+            </svg>
+            <span>Написать в Telegram</span>
+          </a>
+
+          <a href="https://github.com/cheburek4535" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700/80 bg-white dark:bg-obsidian-900 hover:border-slate-400 dark:hover:border-slate-500 text-slate-800 dark:text-slate-100 font-medium text-sm transition-all">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+            </svg>
+            <span>GitHub</span>
+          </a>
+
+          <a href="./resume.pdf" download="resume_alexey_vokhtomin.pdf"
+            class="inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700/80 bg-white dark:bg-obsidian-900 hover:border-cyan-500/60 text-slate-800 dark:text-slate-100 font-medium text-sm transition-all">
+            <svg class="w-4 h-4 text-cyan-600 dark:text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+            <span>Скачать PDF</span>
+          </a>
+
+          <button type="button" data-copy="alexeyvokht@gmail.com" data-copy-label="Почта alexeyvokht@gmail.com скопирована"
+            class="inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-obsidian-900/60 hover:border-violet-500/50 text-slate-700 dark:text-slate-300 font-mono text-xs transition-all">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2Z" />
+            </svg>
+            <span>alexeyvokht@gmail.com</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Правая колонка: Интерактивный инженерный терминал-инспектор -->
+      <div class="lg:col-span-5">
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 text-slate-100 shadow-2xl shadow-slate-900/20 dark:shadow-black/50 overflow-hidden">
+          <!-- Шапка окна терминала -->
+          <div class="flex items-center justify-between px-4 py-3 bg-slate-950/90 border-b border-slate-800">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+            </div>
+            <!-- Вкладки файлов -->
+            <div class="flex items-center gap-1 font-mono text-[11px]" role="tablist" aria-label="Инспектор профиля">
+              <button type="button" role="tab" aria-selected="true" data-code-tab="kotlin"
+                class="code-tab-btn px-2.5 py-1 rounded-md bg-slate-800 text-cyan-300 border border-slate-700/80 transition-colors">
+                Engineer.kt
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-code-tab="pipeline"
+                class="code-tab-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 border border-transparent transition-colors">
+                pipeline.yaml
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-code-tab="sql"
+                class="code-tab-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 border border-transparent transition-colors">
+                query.sql
+              </button>
+            </div>
+          </div>
+
+          <!-- Содержимое кода -->
+          <div class="p-5 font-mono text-xs sm:text-[13px] leading-relaxed overflow-x-auto code-scroll min-h-[288px] flex flex-col justify-between">
+            <!-- Вкладка 1: Kotlin -->
+            <pre id="code-panel-kotlin" class="code-panel text-slate-200"><code><span class="text-violet-400">data class</span> <span class="text-cyan-300">EngineerProfile</span>(
+  <span class="text-violet-400">val</span> name: <span class="text-amber-300">String</span> = <span class="text-emerald-300">"Alexey Vokhtomin"</span>,
+  <span class="text-violet-400">val</span> focus: <span class="text-amber-300">List&lt;String&gt;</span> = <span class="text-sky-300">listOf</span>(
+    <span class="text-emerald-300">"Kotlin / Java Backend"</span>,
+    <span class="text-emerald-300">"Data Engineering &amp; ETL"</span>
+  ),
+  <span class="text-violet-400">val</span> location: <span class="text-amber-300">String</span> = <span class="text-emerald-300">"Saint Petersburg / Remote"</span>,
+  <span class="text-violet-400">val</span> schedule: <span class="text-amber-300">String</span> = <span class="text-emerald-300">"5/2 full-time (ИОМ)"</span>,
+  <span class="text-violet-400">val</span> taxStatus: <span class="text-amber-300">String</span> = <span class="text-emerald-300">"НПД (active)"</span>
+)
+
+<span class="text-slate-500">// Core focus: JVM memory, ACID, Kafka, ClickHouse</span>
+<span class="text-violet-400">val</span> contact = <span class="text-emerald-300">"https://t.me/niperc999"</span><span class="inline-block w-2 h-4 bg-cyan-400 ml-1 align-middle animate-blink-cursor"></span></code></pre>
+
+            <!-- Вкладка 2: Data Pipeline YAML -->
+            <pre id="code-panel-pipeline" class="code-panel hidden text-slate-200"><code><span class="text-cyan-400">pipeline</span>: <span class="text-emerald-300">DataEngineerPlatform</span>
+<span class="text-cyan-400">orchestration</span>: <span class="text-amber-300">apache-airflow</span>
+<span class="text-cyan-400">raw_layer</span>: <span class="text-amber-300">minio-s3</span>
+<span class="text-cyan-400">streaming</span>:
+  <span class="text-sky-300">broker</span>: <span class="text-emerald-300">apache-kafka</span>
+  <span class="text-sky-300">processor</span>: <span class="text-emerald-300">java-kafka-streams</span>
+  <span class="text-sky-300">write_mode</span>: <span class="text-emerald-300">jdbc-batching</span>
+  <span class="text-sky-300">rpc_bridge</span>: <span class="text-emerald-300">python &lt;-&gt; go (gRPC)</span>
+<span class="text-cyan-400">storage</span>:
+  <span class="text-sky-300">oltp</span>: <span class="text-amber-300">postgresql</span>
+  <span class="text-sky-300">olap</span>: <span class="text-amber-300">clickhouse</span>
+<span class="text-cyan-400">observability</span>: <span class="text-emerald-300">grafana + docker-compose</span><span class="inline-block w-2 h-4 bg-emerald-400 ml-1 align-middle animate-blink-cursor"></span></code></pre>
+
+            <!-- Вкладка 3: SQL -->
+            <pre id="code-panel-sql" class="code-panel hidden text-slate-200"><code><span class="text-slate-500">-- Атомарное списание в MyBank (PostgreSQL)</span>
+<span class="text-violet-400">UPDATE</span> accounts
+   <span class="text-violet-400">SET</span> balance = balance - :amount
+ <span class="text-violet-400">WHERE</span> id = :from_id
+   <span class="text-violet-400">AND</span> balance &gt;= :amount
+<span class="text-violet-400">RETURNING</span> id, balance;
+
+<span class="text-slate-500">-- Защита от deadlock: lock ordering по account_id</span>
+<span class="text-slate-500">-- Защита от дублей: UNIQUE (idempotency_key)</span>
+<span class="text-slate-500">-- Инвалидация LRUCache: строго после COMMIT</span><span class="inline-block w-2 h-4 bg-violet-400 ml-1 align-middle animate-blink-cursor"></span></code></pre>
+
+            <!-- Нижняя строка статуса терминала -->
+            <div class="mt-4 pt-3 border-t border-slate-800/90 flex items-center justify-between text-[11px] text-slate-400">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>JVM 21 · PG 16 · Kafka</span>
+              </div>
+              <button type="button" data-copy="https://github.com/cheburek4535" data-copy-label="Ссылка на GitHub скопирована"
+                class="text-cyan-400 hover:text-cyan-300 transition-colors">
+                copy github_url
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Компактная полоса ключевых инженерных фактов -->
+      <div class="lg:col-span-12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-2 reveal">
+        <div class="p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white/80 dark:bg-obsidian-900/70 backdrop-blur-sm">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Коммерческий опыт</div>
+          <div class="mt-1 text-sm sm:text-base font-bold text-slate-900 dark:text-white">IThub SPB · НПД</div>
+          <div class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">2 продукта (SAM &amp; Career HUB)</div>
+        </div>
+
+        <div class="p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white/80 dark:bg-obsidian-900/70 backdrop-blur-sm">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-violet-600 dark:text-violet-400">Backend &amp; JVM</div>
+          <div class="mt-1 text-sm sm:text-base font-bold text-slate-900 dark:text-white">Kotlin · Java · Spring</div>
+          <div class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">JDBC, транзакции, многопоточность</div>
+        </div>
+
+        <div class="p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white/80 dark:bg-obsidian-900/70 backdrop-blur-sm">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-cyan-600 dark:text-cyan-400">Data Engineering</div>
+          <div class="mt-1 text-sm sm:text-base font-bold text-slate-900 dark:text-white">Kafka · Airflow · SQL</div>
+          <div class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">MinIO S3, PostgreSQL, ClickHouse</div>
+        </div>
+
+        <div class="p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white/80 dark:bg-obsidian-900/70 backdrop-blur-sm">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Формат работы</div>
+          <div class="mt-1 text-sm sm:text-base font-bold text-slate-900 dark:text-white">5/2 · Офис / Remote</div>
+          <div class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">Оформлен ИОМ · Бейджи API/Docker</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ИНТЕРАКТИВНАЯ АРХИТЕКТУРА (DATA & BACKEND LAB) ==================== -->
+    <section id="architecture" class="scroll-mt-24 space-y-6 reveal">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 font-mono text-xs text-cyan-600 dark:text-cyan-400">
+            <span>01 //</span>
+            <span>INTERACTIVE ARCHITECTURE INSPECTOR</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Как устроены мои системы внутри
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
+            Вместо общих слов — интерактивные схемы реальных репозиториев. Переключайте режим и кликайте по узлам, чтобы посмотреть архитектурные решения.
+          </p>
+        </div>
+
+        <!-- Переключатель режимов: Data Engineering vs Kotlin Backend -->
+        <div class="inline-flex p-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-obsidian-900 self-start">
+          <button type="button" id="arch-tab-de"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-mono font-medium transition-all bg-white dark:bg-slate-800 text-cyan-700 dark:text-cyan-300 shadow-sm">
+            Data Pipeline (DE)
+          </button>
+          <button type="button" id="arch-tab-jvm"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-mono font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+            Payment Core (JVM)
+          </button>
+        </div>
+      </div>
+
+      <!-- ПАНЕЛЬ A: DATA ENGINEER PLATFORM (Анимированный потоковый конвейер) -->
+      <div id="arch-panel-de" class="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-obsidian-900/80 backdrop-blur-sm p-5 sm:p-7 space-y-6 shadow-xl shadow-slate-200/40 dark:shadow-black/30">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 font-mono text-xs font-semibold">
+              DataEngineerPlatform
+            </span>
+            <span class="text-xs font-mono text-slate-500 dark:text-slate-400 hidden sm:inline">
+              Airflow → MinIO → Kafka → Java Streams → Postgres → ClickHouse
+            </span>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-mono text-emerald-600 dark:text-emerald-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>stream_flow: active</span>
+          </div>
+        </div>
+
+        <!-- Интерактивная цепочка узлов пайплайна -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 relative" id="de-nodes-grid">
+          <!-- Узел 1: Airflow -->
+          <button type="button" data-de-node="airflow"
+            class="de-node-btn node-active-de group relative text-left p-4 rounded-xl border border-cyan-500/50 bg-slate-50 dark:bg-obsidian-950/80 hover:border-cyan-400 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] text-cyan-600 dark:text-cyan-400">01 · ORCHESTRATE</span>
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            </div>
+            <div class="mt-2 font-semibold text-sm text-slate-900 dark:text-white">Apache Airflow</div>
+            <div class="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">DAGs · Python</div>
+            <!-- Анимированный коннектор на десктопе -->
+            <div class="hidden lg:block absolute top-1/2 -right-3.5 w-3.5 h-[2px] bg-slate-300 dark:bg-slate-700 overflow-hidden z-10">
+              <div class="w-2 h-full bg-cyan-400 animate-flow-packet"></div>
+            </div>
+          </button>
+
+          <!-- Узел 2: MinIO -->
+          <button type="button" data-de-node="minio"
+            class="de-node-btn group relative text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-obsidian-950/80 hover:border-cyan-400/70 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] text-slate-500 dark:text-slate-400">02 · RAW S3</span>
+              <span class="w-2 h-2 rounded-full bg-sky-400/70"></span>
+            </div>
+            <div class="mt-2 font-semibold text-sm text-slate-900 dark:text-white">MinIO (S3)</div>
+            <div class="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">Object Storage</div>
+            <div class="hidden lg:block absolute top-1/2 -right-3.5 w-3.5 h-[2px] bg-slate-300 dark:bg-slate-700 overflow-hidden z-10">
+              <div class="w-2 h-full bg-cyan-400 animate-flow-packet" style="animation-delay: 0.35s"></div>
+            </div>
+          </button>
+
+          <!-- Узел 3: Kafka -->
+          <button type="button" data-de-node="kafka"
+            class="de-node-btn group relative text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-obsidian-950/80 hover:border-cyan-400/70 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] text-slate-500 dark:text-slate-400">03 · BROKER</span>
+              <span class="w-2 h-2 rounded-full bg-indigo-400/70"></span>
+            </div>
+            <div class="mt-2 font-semibold text-sm text-slate-900 dark:text-white">Apache Kafka</div>
+            <div class="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">Event Bus · JSON</div>
+            <div class="hidden lg:block absolute top-1/2 -right-3.5 w-3.5 h-[2px] bg-slate-300 dark:bg-slate-700 overflow-hidden z-10">
+              <div class="w-2 h-full bg-cyan-400 animate-flow-packet" style="animation-delay: 0.7s"></div>
+            </div>
+          </button>
+
+          <!-- Узел 4: Java Kafka Streams -->
+          <button type="button" data-de-node="streams"
+            class="de-node-btn group relative text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-obsidian-950/80 hover:border-cyan-400/70 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] text-slate-500 dark:text-slate-400">04 · PROCESS</span>
+              <span class="w-2 h-2 rounded-full bg-violet-400/70"></span>
+            </div>
+            <div class="mt-2 font-semibold text-sm text-slate-900 dark:text-white">Java Streams</div>
+            <div class="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">Batch · Jackson</div>
+            <div class="hidden lg:block absolute top-1/2 -right-3.5 w-3.5 h-[2px] bg-slate-300 dark:bg-slate-700 overflow-hidden z-10">
+              <div class="w-2 h-full bg-cyan-400 animate-flow-packet" style="animation-delay: 1.05s"></div>
+            </div>
+          </button>
+
+          <!-- Узел 5: PostgreSQL -->
+          <button type="button" data-de-node="postgres"
+            class="de-node-btn group relative text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-obsidian-950/80 hover:border-cyan-400/70 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] text-slate-500 dark:text-slate-400">05 · OLTP</span>
+              <span class="w-2 h-2 rounded-full bg-blue-400/70"></span>
+            </div>
+            <div class="mt-2 font-semibold text-sm text-slate-900 dark:text-white">PostgreSQL</div>
+            <div class="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">JDBC Batching</div>
+            <div class="hidden lg:block absolute top-1/2 -right-3.5 w-3.5 h-[2px] bg-slate-300 dark:bg-slate-700 overflow-hidden z-10">
+              <div class="w-2 h-full bg-emerald-400 animate-flow-packet" style="animation-delay: 1.4s"></div>
+            </div>
+          </button>
+
+          <!-- Узел 6: ClickHouse + Grafana -->
+          <button type="button" data-de-node="clickhouse"
+            class="de-node-btn group relative text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-obsidian-950/80 hover:border-emerald-400/70 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] text-slate-500 dark:text-slate-400">06 · OLAP / BI</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400/80"></span>
+            </div>
+            <div class="mt-2 font-semibold text-sm text-slate-900 dark:text-white">ClickHouse</div>
+            <div class="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">Marts · Grafana</div>
+          </button>
+        </div>
+
+        <!-- Карточка-инспектор выбранного узла Data Pipeline -->
+        <div id="de-inspector" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-obsidian-950/90 p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+          <div class="md:col-span-8 space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span id="de-insp-badge" class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">STAGE 01</span>
+              <h3 id="de-insp-title" class="font-semibold text-base text-slate-900 dark:text-white">Apache Airflow — Оркестрация и сбор данных</h3>
+            </div>
+            <p id="de-insp-desc" class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              Регулярные DAG-и запускают сбор сырых данных, контролируют зависимости между шагами и организуют передачу между Python-воркерами и Go-сервисом по gRPC.
+            </p>
+          </div>
+          <div class="md:col-span-4 rounded-lg bg-slate-900 text-slate-200 p-3 font-mono text-xs border border-slate-800 space-y-1">
+            <div class="text-slate-500 text-[10px] uppercase tracking-wider">Инженерная деталь</div>
+            <div id="de-insp-tech" class="text-cyan-300">Python ↔ Go (gRPC) · Docker Compose</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ПАНЕЛЬ B: MYBANK (Интерактивный симулятор транзакционного пути запроса) -->
+      <div id="arch-panel-jvm" class="hidden rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-obsidian-900/80 backdrop-blur-sm p-5 sm:p-7 space-y-6 shadow-xl shadow-slate-200/40 dark:shadow-black/30">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-violet-500/10 border border-violet-500/30 text-violet-700 dark:text-violet-300 font-mono text-xs font-semibold">
+              MyBank Core
+            </span>
+            <span class="text-xs font-mono text-slate-500 dark:text-slate-400 hidden sm:inline">
+              Симулятор прохождения HTTP-запроса через самописные структуры
+            </span>
+          </div>
+          <span class="text-xs font-mono text-violet-600 dark:text-violet-300">Kotlin · Spring Boot 3 · Spring JDBC</span>
+        </div>
+
+        <!-- Кнопки сценариев симуляции -->
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" data-sim="bloom-reject"
+            class="sim-btn px-3.5 py-2.5 rounded-xl text-xs font-mono border border-violet-500/50 bg-violet-500/10 text-violet-700 dark:text-violet-200 hover:bg-violet-500/20 transition-all">
+            ▶ GET /accounts/ACC-9999 (Нет в БД)
+          </button>
+          <button type="button" data-sim="lru-hit"
+            class="sim-btn px-3.5 py-2.5 rounded-xl text-xs font-mono border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-obsidian-950 text-slate-700 dark:text-slate-200 hover:border-cyan-500/50 transition-all">
+            ▶ GET /accounts/ACC-1001 (Hot Cache)
+          </button>
+          <button type="button" data-sim="idempotent-retry"
+            class="sim-btn px-3.5 py-2.5 rounded-xl text-xs font-mono border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-obsidian-950 text-slate-700 dark:text-slate-200 hover:border-emerald-500/50 transition-all">
+            ▶ POST /transfers (Повторный Retry)
+          </button>
+        </div>
+
+        <!-- Визуализация слоёв прохождения запроса -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div id="jvm-step-http" class="jvm-step p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-obsidian-950/80 transition-all">
+            <div class="font-mono text-[10px] text-slate-500">LAYER 01</div>
+            <div class="mt-1 font-semibold text-sm text-slate-900 dark:text-white">REST Controller</div>
+            <div class="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">Idempotency-Key</div>
+          </div>
+
+          <div id="jvm-step-hashmap" class="jvm-step p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-obsidian-950/80 transition-all">
+            <div class="font-mono text-[10px] text-slate-500">LAYER 02</div>
+            <div class="mt-1 font-semibold text-sm text-slate-900 dark:text-white">MyHashMap&lt;K,V&gt;</div>
+            <div class="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">ReadWriteLock</div>
+          </div>
+
+          <div id="jvm-step-bloom" class="jvm-step p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-obsidian-950/80 transition-all">
+            <div class="font-mono text-[10px] text-slate-500">LAYER 03</div>
+            <div class="mt-1 font-semibold text-sm text-slate-900 dark:text-white">BloomFilter</div>
+            <div class="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">BitSet · O(k)</div>
+          </div>
+
+          <div id="jvm-step-lru" class="jvm-step p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-obsidian-950/80 transition-all">
+            <div class="font-mono text-[10px] text-slate-500">LAYER 04</div>
+            <div class="mt-1 font-semibold text-sm text-slate-900 dark:text-white">LRUCache</div>
+            <div class="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">ReentrantLock</div>
+          </div>
+
+          <div id="jvm-step-pg" class="jvm-step p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-obsidian-950/80 transition-all">
+            <div class="font-mono text-[10px] text-slate-500">LAYER 05</div>
+            <div class="mt-1 font-semibold text-sm text-slate-900 dark:text-white">PostgreSQL</div>
+            <div class="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">TransactionTemplate</div>
+          </div>
+        </div>
+
+        <!-- Лог выполнения симуляции -->
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 font-mono text-xs text-slate-200 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] text-slate-500 border-b border-slate-800/80 pb-2 mb-2">
+            <span>trace.log // payment-core-simulator</span>
+            <span id="sim-status-badge" class="text-cyan-400">READY</span>
+          </div>
+          <div id="sim-log-output" class="space-y-1 leading-relaxed">
+            <div class="text-slate-400">&gt; Выберите сценарий выше, чтобы прогнать запрос через слои MyBank...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== КОММЕРЧЕСКИЙ ОПЫТ ==================== -->
+    <section id="experience" class="scroll-mt-24 space-y-8 reveal">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 font-mono text-xs text-emerald-600 dark:text-emerald-400">
+          <span>02 //</span>
+          <span>COMMERCIAL EXPERIENCE</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Коммерческая разработка
+        </h2>
+      </div>
+
+      <!-- Карточка работодателя с таймлайном двух проектов -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-obsidian-900/75 backdrop-blur-sm p-6 sm:p-8 space-y-8">
+        <!-- Шапка компании -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white">
+              АНО ПО «ИТ ХАБ СПБ» (IThub SPB)
+            </h3>
+            <p class="text-sm font-medium text-cyan-700 dark:text-cyan-400 mt-0.5">
+              Backend-разработчик · Проектная занятость (НПД)
+            </p>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-200 dark:border-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 self-start">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Июнь 2026 — н.в.</span>
+          </div>
+        </div>
+
+        <!-- Внутренний таймлайн проектов -->
+        <div class="relative pl-6 sm:pl-8 space-y-10 before:content-[''] before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-[2px] before:bg-gradient-to-b before:from-cyan-500 before:via-indigo-500/60 before:to-slate-700/20">
+
+          <!-- Проект 1: Портал SAM -->
+          <article class="relative space-y-3">
+            <span class="absolute -left-[23px] sm:-left-[31px] top-1.5 w-3.5 h-3.5 rounded-full bg-cyan-500 ring-4 ring-white dark:ring-obsidian-900"></span>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-lg font-bold text-slate-900 dark:text-white">
+                Внутренний портал SAM
+              </h4>
+              <span class="font-mono text-xs text-slate-500 dark:text-slate-400">Ноябрь 2026 — н.в.</span>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300">
+              Единый рабочий мультитул колледжа для студентов, преподавателей и сотрудников. После успешной сдачи первого заказа приглашён на постоянную поддержку и развитие продукта.
+            </p>
+            <ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+              <li class="flex items-start gap-2.5">
+                <span class="text-cyan-500 font-mono mt-0.5">→</span>
+                <span>Поддерживаю и стабилизирую унаследованную кодовую базу: разбираю поток багов на стыке бэкенда и клиентской части.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-cyan-500 font-mono mt-0.5">→</span>
+                <span>Работаю с базой данных <strong class="text-slate-900 dark:text-white">PostgreSQL</strong>: дорабатываю схему, пишу миграции и внедряю новую функциональность по прямым запросам пользователей и заказчика.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-cyan-500 font-mono mt-0.5">→</span>
+                <span>Собрал единую <strong class="text-slate-900 dark:text-white">Android-оболочку (APK)</strong> поверх веб-портала, объединив разрозненные PWA-ссылки личных кабинетов в один клиент.</span>
+              </li>
+            </ul>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/70">Python</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/70">PostgreSQL</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/70">REST API</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/70">React</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/70">Android APK</span>
+            </div>
+          </article>
+
+          <!-- Проект 2: Карьерный HUB -->
+          <article class="relative space-y-3">
+            <span class="absolute -left-[23px] sm:-left-[31px] top-1.5 w-3.5 h-3.5 rounded-full bg-indigo-500 ring-4 ring-white dark:ring-obsidian-900"></span>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-lg font-bold text-slate-900 dark:text-white">
+                Карьерный HUB — бэкенд-агрегатор и ETL-система
+              </h4>
+              <span class="font-mono text-xs text-slate-500 dark:text-slate-400">Июнь 2026</span>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300">
+              Коммерческая разработка с нуля по заказу колледжа: автоматизированная система сбора, очистки и дистрибуции профильных вакансий, стажировок, хакатонов и IT-новостей.
+            </p>
+            <ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+              <li class="flex items-start gap-2.5">
+                <span class="text-indigo-500 font-mono mt-0.5">→</span>
+                <span>Реализовал ETL-конвейер сбора данных из внешних API, RSS-лент и веб-источников (hh, Changellenge) по расписанию на <strong class="text-slate-900 dark:text-white">APScheduler</strong>.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-indigo-500 font-mono mt-0.5">→</span>
+                <span>Настроил нормализацию, дедупликацию записей и фильтрацию по региону и направлениям (IT, геймдев, дизайн, кибербезопасность) в <strong class="text-slate-900 dark:text-white">PostgreSQL + SQLAlchemy</strong>.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-indigo-500 font-mono mt-0.5">→</span>
+                <span>Сделал админ-панель, автоматическую публикацию дайджестов через <strong class="text-slate-900 dark:text-white">Telegram Bot API</strong>, REST API для портала колледжа и упаковку в <strong class="text-slate-900 dark:text-white">Docker</strong>.</span>
+              </li>
+            </ul>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/70">Python</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/70">PostgreSQL</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/70">SQLAlchemy</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/70">APScheduler</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/70">Docker</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/70">Telegram Bot API</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== КЛЮЧЕВЫЕ ИНЖЕНЕРНЫЕ СИСТЕМЫ (OPEN SOURCE) ==================== -->
+    <section id="projects" class="scroll-mt-24 space-y-8 reveal">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 font-mono text-xs text-violet-600 dark:text-violet-400">
+            <span>03 //</span>
+            <span>KEY ENGINEERING SYSTEMS</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Открытые инженерные проекты
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+            Проекты с открытым исходным кодом на GitHub, за каждую строчку и архитектурное решение в которых я отвечаю лично.
+          </p>
+        </div>
+        <a href="https://github.com/cheburek4535" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-sm font-mono text-cyan-600 dark:text-cyan-400 hover:underline self-start">
+          <span>github.com/cheburek4535</span>
+          <span>↗</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- ПРОЕКТ 1: MyBank -->
+        <article class="flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-obsidian-900/75 backdrop-blur-sm p-6 sm:p-7 hover:border-violet-500/50 transition-all shadow-lg shadow-slate-200/30 dark:shadow-black/20">
+          <div class="space-y-5">
+            <!-- Шапка карточки -->
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-2 font-mono text-xs text-violet-600 dark:text-violet-400 mb-1.5">
+                  <span class="w-2 h-2 rounded-full bg-violet-500"></span>
+                  <span>JVM BACKEND · FINTECH CORE · НОЯБРЬ 2026</span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white">MyBank</h3>
+              </div>
+              <a href="https://github.com/cheburek4535/MyBank" target="_blank" rel="noopener noreferrer" aria-label="Репозиторий MyBank на GitHub"
+                class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:border-violet-500/60 text-slate-600 dark:text-slate-300 hover:text-violet-500 transition-colors">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M7 7h10v10" />
+                </svg>
+              </a>
+            </div>
+
+            <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              Транзакционное платёжное ядро на <strong class="text-slate-900 dark:text-white">Kotlin + Spring Boot 3 + PostgreSQL</strong> с акцентом на согласованность данных, многопоточность и защиту базы от лишних чтений.
+            </p>
+
+            <!-- Инженерные решения -->
+            <ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+              <li class="flex items-start gap-2">
+                <span class="text-violet-500 font-mono">▸</span>
+                <span><strong>Транзакции и БД:</strong> Spring JDBC, ограничения <code class="font-mono text-xs px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">CHECK/UNIQUE</code>, атомарные <code class="font-mono text-xs px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">UPDATE ... RETURNING</code>, ручное управление <code class="font-mono text-xs px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">TransactionTemplate</code>.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-violet-500 font-mono">▸</span>
+                <span><strong>Надёжность:</strong> защита от deadlock через упорядочивание блокировок, строгая идемпотентность (<code class="font-mono text-xs px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">Idempotency-Key</code>), вынос инвалидации кэша за пределы транзакции.</span>
+              </li>
+            </ul>
+
+            <!-- Таблица выбора блокировок в самописных структурах -->
+            <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-obsidian-950/90 overflow-hidden">
+              <div class="px-3.5 py-2 border-b border-slate-200 dark:border-slate-800 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                custom_structures_concurrency.md
+              </div>
+              <div class="divide-y divide-slate-200 dark:divide-slate-800/80 text-xs font-mono">
+                <div class="px-3.5 py-2 flex items-center justify-between gap-2">
+                  <span class="text-violet-700 dark:text-violet-300 font-semibold">BloomFilter</span>
+                  <span class="text-slate-600 dark:text-slate-400 text-right">BitSet + double hashing · отсев 404</span>
+                </div>
+                <div class="px-3.5 py-2 flex items-center justify-between gap-2">
+                  <span class="text-violet-700 dark:text-violet-300 font-semibold">LRUCache&lt;K,V&gt;</span>
+                  <span class="text-slate-600 dark:text-slate-400 text-right">ReentrantLock (get мутирует список)</span>
+                </div>
+                <div class="px-3.5 py-2 flex items-center justify-between gap-2">
+                  <span class="text-violet-700 dark:text-violet-300 font-semibold">MyHashMap&lt;K,V&gt;</span>
+                  <span class="text-slate-600 dark:text-slate-400 text-right">ReentrantReadWriteLock · 2^n resize</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Нижняя часть карточки: теги и кнопки -->
+          <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-500/20">Kotlin</span>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Spring Boot 3</span>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Spring JDBC</span>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">PostgreSQL</span>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">JUnit 5</span>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Swagger</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <a href="https://github.com/cheburek4535/MyBank" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-violet-600 dark:text-violet-400 hover:underline">
+                <span>Открыть код на GitHub</span>
+                <span>↗</span>
+              </a>
+              <button type="button" data-copy="git clone https://github.com/cheburek4535/MyBank.git" data-copy-label="Команда git clone для MyBank скопирована"
+                class="px-2.5 py-1.5 rounded-lg text-[11px] font-mono border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-violet-500/50 transition-colors">
+                copy git clone
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- ПРОЕКТ 2: DataEngineerPlatform -->
+        <article class="flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-obsidian-900/75 backdrop-blur-sm p-6 sm:p-7 hover:border-cyan-500/50 transition-all shadow-lg shadow-slate-200/30 dark:shadow-black/20">
+          <div class="space-y-5">
+            <!-- Шапка карточки -->
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-2 font-mono text-xs text-cyan-600 dark:text-cyan-400 mb-1.5">
+                  <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
+                  <span>DATA ENGINEERING · STREAMING · МАЙ–ИЮНЬ 2026</span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white">DataEngineerPlatform</h3>
+              </div>
+              <a href="https://github.com/cheburek4535/DataEngineerPlatform" target="_blank" rel="noopener noreferrer" aria-label="Репозиторий DataEngineerPlatform на GitHub"
+                class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:border-cyan-500/60 text-slate-600 dark:text-slate-300 hover:text-cyan-400 transition-colors">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M7 7h10v10" />
+                </svg>
+              </a>
+            </div>
+
+            <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              End-to-end платформа пакетной и потоковой обработки данных, объединяющая сервисы на <strong class="text-slate-900 dark:text-white">Java, Python и Go</strong> в единый воспроизводимый стенд на Docker Compose.
+            </p>
+
+            <!-- Инженерные решения -->
+            <ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+              <li class="flex items-start gap-2">
+                <span class="text-cyan-500 font-mono">▸</span>
+                <span><strong>Сквозной конвейер:</strong> оркестрация сбора в <strong>Apache Airflow</strong> → сырой слой в <strong>MinIO (S3)</strong> → шина <strong>Apache Kafka</strong> → потоковая обработка на <strong>Java Kafka Streams</strong>.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-cyan-500 font-mono">▸</span>
+                <span><strong>Оптимизация записи и OLAP:</strong> внедрил батчевую запись (<code class="font-mono text-xs px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">BatchingProcessor</code>, JDBC batching) в <strong>PostgreSQL</strong>, перенос в аналитические витрины <strong>ClickHouse</strong> и мониторинг в <strong>Grafana</strong>.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-cyan-500 font-mono">▸</span>
+                <span><strong>Интеграции:</strong> настроил межсервисный обмен Python ↔ Go по <strong>gRPC</strong> и отладил десериализацию JSON-сообщений (Jackson).</span>
+              </li>
+            </ul>
+
+            <!-- Мини-схема слоёв хранения -->
+            <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-obsidian-950/90 overflow-hidden">
+              <div class="px-3.5 py-2 border-b border-slate-200 dark:border-slate-800 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                data_layers_topology.txt
+              </div>
+              <div class="divide-y divide-slate-200 dark:divide-slate-800/80 text-xs font-mono">
+                <div class="px-3.5 py-2 flex items-center justify-between gap-2">
+                  <span class="text-cyan-700 dark:text-cyan-300 font-semibold">Bronze / Raw</span>
+                  <span class="text-slate-600 dark:text-slate-400 text-right">Airflow DAGs → MinIO (S3)</span>
+                </div>
+                <div class="px-3.5 py-2 flex items-center justify-between gap-2">
+                  <span class="text-cyan-700 dark:text-cyan-300 font-semibold">Stream / OLTP</span>
+                  <span class="text-slate-600 dark:text-slate-400 text-right">Kafka → Java Streams → Postgres</span>
+                </div>
+                <div class="px-3.5 py-2 flex items-center justify-between gap-2">
+                  <span class="text-emerald-700 dark:text-emerald-300 font-semibold">Gold / OLAP</span>
+                  <span class="text-slate-600 dark:text-slate-400 text-right">ClickHouse Marts → Grafana</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Нижняя часть карточки -->
+          <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20">Apache Kafka</span>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Java Streams</span>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Airflow</span>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">ClickHouse</span>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">MinIO S3</span>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">gRPC · Go</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <a href="https://github.com/cheburek4535/DataEngineerPlatform" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-cyan-600 dark:text-cyan-400 hover:underline">
+                <span>Открыть код на GitHub</span>
+                <span>↗</span>
+              </a>
+              <button type="button" data-copy="git clone https://github.com/cheburek4535/DataEngineerPlatform.git" data-copy-label="Команда git clone для DataEngineerPlatform скопирована"
+                class="px-2.5 py-1.5 rounded-lg text-[11px] font-mono border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-500/50 transition-colors">
+                copy git clone
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== ТЕХНИЧЕСКИЙ СТЕК И ФУНДАМЕНТ ==================== -->
+    <section id="stack" class="scroll-mt-24 space-y-8 reveal">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 font-mono text-xs text-cyan-600 dark:text-cyan-400">
+            <span>04 //</span>
+            <span>TECHNICAL STACK &amp; CS CORE</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Инженерный стек
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+            Без искусственных шкал «85%» — только реальные инструменты и фундамент, с которыми работаю в коде.
+          </p>
+        </div>
+
+        <!-- Фильтр фокуса для рекрутера / техлида -->
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Фильтр стека">
+          <button type="button" data-stack-filter="all" class="stack-filter-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 font-semibold transition-all">Все</button>
+          <button type="button" data-stack-filter="jvm" class="stack-filter-btn px-3 py-1.5 rounded-lg text-xs font-mono border border-slate-200 dark:border-slate-800 bg-white dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 hover:border-violet-500/50 transition-all">JVM Backend</button>
+          <button type="button" data-stack-filter="de" class="stack-filter-btn px-3 py-1.5 rounded-lg text-xs font-mono border border-slate-200 dark:border-slate-800 bg-white dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 hover:border-cyan-500/50 transition-all">Data Engineering</button>
+          <button type="button" data-stack-filter="db" class="stack-filter-btn px-3 py-1.5 rounded-lg text-xs font-mono border border-slate-200 dark:border-slate-800 bg-white dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 hover:border-blue-500/50 transition-all">Databases</button>
+          <button type="button" data-stack-filter="infra" class="stack-filter-btn px-3 py-1.5 rounded-lg text-xs font-mono border border-slate-200 dark:border-slate-800 bg-white dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 hover:border-emerald-500/50 transition-all">Infra &amp; CS</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Блок 1: Backend & JVM -->
+        <div data-stack-card="jvm" class="stack-card rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-obsidian-900/75 p-6 space-y-4 transition-all duration-300">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span>
+              Backend &amp; JVM
+            </h3>
+            <span class="font-mono text-[11px] text-violet-600 dark:text-violet-400">Primary</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-violet-500/10 text-violet-700 dark:text-violet-200 border border-violet-500/20">Kotlin</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-violet-500/10 text-violet-700 dark:text-violet-200 border border-violet-500/20">Java</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">Spring Boot 3</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">Spring JDBC</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">Kotlin Coroutines</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">REST API</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">OpenAPI / Swagger</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">Gradle</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">JUnit 5</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">Python</span>
+          </div>
+          <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400 pt-1">
+            Модель памяти JVM (Heap/Stack, autoboxing, GC), контракты <code class="font-mono">equals/hashCode</code>, <code class="font-mono">Sequence</code> vs <code class="font-mono">Iterable</code>, идемпотентность и многопоточные блокировки.
+          </p>
+        </div>
+
+        <!-- Блок 2: Data Engineering & Streaming -->
+        <div data-stack-card="de" class="stack-card rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-obsidian-900/75 p-6 space-y-4 transition-all duration-300">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span>
+              Data Engineering &amp; Streaming
+            </h3>
+            <span class="font-mono text-[11px] text-cyan-600 dark:text-cyan-400">Pipelines</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-cyan-500/10 text-cyan-700 dark:text-cyan-200 border border-cyan-500/20">Apache Kafka</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-cyan-500/10 text-cyan-700 dark:text-cyan-200 border border-cyan-500/20">Kafka Streams</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">Apache Airflow</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">MinIO (S3)</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">ETL / ELT</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">JDBC Batching</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">SQLAlchemy</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">gRPC (Python / Go)</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">Jackson</span>
+          </div>
+          <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400 pt-1">
+            Построение сквозных пайплайнов от сырых источников (API, RSS, S3) до очищенных аналитических витрин, батчевая запись и контроль качества данных.
+          </p>
+        </div>
+
+        <!-- Блок 3: Databases & Analytics -->
+        <div data-stack-card="db" class="stack-card rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-obsidian-900/75 p-6 space-y-4 transition-all duration-300">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+              СУБД и аналитика
+            </h3>
+            <span class="font-mono text-[11px] text-blue-600 dark:text-blue-400">OLTP / OLAP</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-blue-500/10 text-blue-700 dark:text-blue-200 border border-blue-500/20">PostgreSQL</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-blue-500/10 text-blue-700 dark:text-blue-200 border border-blue-500/20">ClickHouse</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">SQL</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">ACID &amp; MVCC</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">B-Tree / Hash индексы</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">EXPLAIN ANALYZE</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">Grafana</span>
+          </div>
+          <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400 pt-1">
+            Проектирование схем с ограничениями целостности, диагностика блокировок, уровни изоляции транзакций, перенос данных из OLTP в колоночный OLAP-слой.
+          </p>
+        </div>
+
+        <!-- Блок 4: Инфраструктура и CS-фундамент -->
+        <div data-stack-card="infra" class="stack-card rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-obsidian-900/75 p-6 space-y-4 transition-all duration-300">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              Инфраструктура и CS-база
+            </h3>
+            <span class="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">Foundation</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-200 border border-emerald-500/20">Docker</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">Docker Compose</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">Git (rebase / revert)</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">Linux</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">Алгоритмы и СД</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">Хэш-структуры</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">Вероятностные СД</span>
+          </div>
+          <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400 pt-1">
+            Подтверждённые бейджи навыков на hh.ru (<strong class="text-slate-700 dark:text-slate-200">API</strong>, <strong class="text-slate-700 dark:text-slate-200">Docker</strong>). Осознанная оценка асимптотики по времени и памяти.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ОБРАЗОВАНИЕ И ГОТОВНОСТЬ К РАБОТЕ ==================== -->
+    <section id="background" class="scroll-mt-24 grid grid-cols-1 md:grid-cols-2 gap-6 reveal">
+      <!-- Образование и языки -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-obsidian-900/75 p-6 space-y-4">
+        <div class="font-mono text-xs text-slate-500 dark:text-slate-400">05 // EDUCATION &amp; LANGUAGES</div>
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Образование и языки</h3>
+        <div class="space-y-3 text-sm">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-obsidian-950/80 border border-slate-200/80 dark:border-slate-800">
+            <div class="font-semibold text-slate-900 dark:text-white">АНО ПО «ИТ ХАБ СПБ» (IThub SPB)</div>
+            <div class="text-slate-600 dark:text-slate-400 mt-0.5">Информационные системы и программирование · СПО</div>
+            <div class="font-mono text-xs text-cyan-600 dark:text-cyan-400 mt-1">2025 — 2029 · Индивидуальный образовательный маршрут (ИОМ)</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Русский — родной</span>
+            <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Английский — B1+ (техдокументация)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Организационная готовность -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-obsidian-900/75 p-6 space-y-4">
+        <div class="font-mono text-xs text-slate-500 dark:text-slate-400">06 // LOGISTICS &amp; AVAILABILITY</div>
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Условия и график</h3>
+        <ul class="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
+          <li class="flex items-start gap-2.5">
+            <span class="text-emerald-500 font-mono">✓</span>
+            <span><strong>Локация:</strong> Санкт-Петербург — готов к офису, гибриду и удалённой работе.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-emerald-500 font-mono">✓</span>
+            <span><strong>Полная занятость 5/2:</strong> в колледже оформлен ИОМ, поэтому свободно работаю в графике команды без накладок с парами.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-emerald-500 font-mono">✓</span>
+            <span><strong>Оформление:</strong> действующий статус НПД (самозанятость) с опытом официальной работы с юрлицами, готов к стажировкам и ГПХ.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== КОНТАКТЫ ==================== -->
+    <section id="contacts" class="scroll-mt-24 reveal">
+      <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-slate-900 via-obsidian-900 to-slate-950 text-white p-7 sm:p-10 shadow-2xl relative overflow-hidden">
+        <!-- Декоративное свечение внутри контактного блока -->
+        <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-cyan-500/15 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-violet-500/15 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 space-y-3">
+            <div class="font-mono text-xs text-cyan-400">07 // DIRECT CONTACTS</div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">
+              Открыт к задачам, тестовым и техническому интервью
+            </h2>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+              Быстрее всего отвечаю в Telegram. Если нужно отправить резюме коллегам или в ATS — ниже прямая ссылка на одностраничный PDF.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <a href="https://t.me/niperc999" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition-all">
+                <span>Telegram @niperc999</span>
+                <span>↗</span>
+              </a>
+              <a href="./resume.pdf" download="resume_alexey_vokhtomin.pdf"
+                class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-medium text-sm transition-all">
+                <span>Скачать resume.pdf</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Карточки быстрых контактов с копированием -->
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" data-copy="@niperc999" data-copy-label="Telegram @niperc999 скопирован"
+              class="text-left p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/50 transition-all group">
+              <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+                <span>TELEGRAM</span>
+                <span class="text-cyan-400 opacity-70 group-hover:opacity-100">copy</span>
+              </div>
+              <div class="mt-1.5 font-mono text-sm font-semibold text-white">@niperc999</div>
+            </button>
+
+            <button type="button" data-copy="alexeyvokht@gmail.com" data-copy-label="Email alexeyvokht@gmail.com скопирован"
+              class="text-left p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/50 transition-all group">
+              <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+                <span>EMAIL</span>
+                <span class="text-cyan-400 opacity-70 group-hover:opacity-100">copy</span>
+              </div>
+              <div class="mt-1.5 font-mono text-sm font-semibold text-white truncate">alexeyvokht@gmail.com</div>
+            </button>
+
+            <button type="button" data-copy="+7 (953) 171-71-77" data-copy-label="Телефон +7 (953) 171-71-77 скопирован"
+              class="text-left p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/50 transition-all group">
+              <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+                <span>PHONE</span>
+                <span class="text-cyan-400 opacity-70 group-hover:opacity-100">copy</span>
+              </div>
+              <div class="mt-1.5 font-mono text-sm font-semibold text-white">+7 (953) 171-71-77</div>
+            </button>
+
+            <a href="https://github.com/cheburek4535" target="_blank" rel="noopener noreferrer"
+              class="text-left p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-violet-400/50 transition-all group">
+              <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+                <span>GITHUB</span>
+                <span class="text-violet-400 opacity-70 group-hover:opacity-100">open ↗</span>
+              </div>
+              <div class="mt-1.5 font-mono text-sm font-semibold text-white truncate">github.com/cheburek4535</div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== ФУТЕР ==================== -->
+  <footer class="border-t border-slate-200 dark:border-slate-800/80 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-500 dark:text-slate-400">
+      <div>© 2026 Алексей Вохтомин · Backend (Kotlin / Java) &amp; Data Engineering</div>
+      <div class="flex items-center gap-4">
+        <span>Static HTML · GitHub Pages Ready</span>
+        <a href="#top" class="text-cyan-600 dark:text-cyan-400 hover:underline">↑ Наверх</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Контейнер для ненавязчивых Toast-уведомлений (без alert) -->
+  <div id="toast-container" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== JAVASCRIPT ЛОГИКА ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /**
+       * Показывает аккуратное всплывающее уведомление в правом нижнем углу.
+       * @param {string} message - Текст уведомления
+       */
+      function showToast(message) {
+        try {
+          var container = document.getElementById('toast-container');
+          if (!container) return;
+
+          var toast = document.createElement('div');
+          toast.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 dark:bg-slate-800 text-slate-100 border border-cyan-500/40 shadow-xl font-mono text-xs transition-all duration-300 opacity-0 translate-y-2';
+          toast.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span><span></span>';
+          toast.querySelector('span:last-child').textContent = message;
+
+          container.appendChild(toast);
+
+          requestAnimationFrame(function () {
+            toast.classList.remove('opacity-0', 'translate-y-2');
+          });
+
+          setTimeout(function () {
+            toast.classList.add('opacity-0', 'translate-y-2');
+            setTimeout(function () {
+              if (toast.parentNode) toast.parentNode.removeChild(toast);
+            }, 300);
+          }, 2600);
+        } catch (err) {
+          console.error('Toast error:', err);
+        }
+      }
+
+      /**
+       * Копирует текст в буфер обмена через временный textarea + document.execCommand('copy'),
+       * чтобы стабильно работать в любых окружениях и iframe.
+       * @param {string} text - Строка для копирования
+       * @param {string} label - Сообщение для уведомления
+       */
+      function copyText(text, label) {
+        try {
+          var textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.left = '-9999px';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+          var ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          showToast(ok ? (label || 'Скопировано в буфер обмена') : 'Не удалось скопировать: ' + text);
+        } catch (err) {
+          console.error('Copy failed:', err);
+          showToast('Скопируйте вручную: ' + text);
+        }
+      }
+
+      // 1. Обработчики кнопок копирования
+      document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var text = btn.getAttribute('data-copy');
+          var label = btn.getAttribute('data-copy-label');
+          if (text) copyText(text, label);
+        });
+      });
+
+      // 2. Переключение тёмной / светлой темы
+      var themeBtn = document.getElementById('theme-toggle');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          try {
+            var isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('av_theme', isDark ? 'dark' : 'light');
+            showToast(isDark ? 'Включена тёмная инженерная тема' : 'Включена светлая тема');
+          } catch (err) {
+            console.error('Theme toggle error:', err);
+          }
+        });
+      }
+
+      // 3. Мобильное меню
+      var mobileBtn = document.getElementById('mobile-menu-btn');
+      var mobileMenu = document.getElementById('mobile-menu');
+      var iconOpen = document.getElementById('menu-icon-open');
+      var iconClose = document.getElementById('menu-icon-close');
+
+      function setMobileMenu(open) {
+        if (!mobileMenu || !mobileBtn) return;
+        mobileMenu.classList.toggle('hidden', !open);
+        mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (iconOpen && iconClose) {
+          iconOpen.classList.toggle('hidden', open);
+          iconClose.classList.toggle('hidden', !open);
+        }
+      }
+
+      if (mobileBtn) {
+        mobileBtn.addEventListener('click', function () {
+          var isHidden = mobileMenu.classList.contains('hidden');
+          setMobileMenu(isHidden);
+        });
+      }
+      document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+        link.addEventListener('click', function () {
+          setMobileMenu(false);
+        });
+      });
+
+      // 4. Вкладки кода в Hero-терминале
+      var codeTabs = document.querySelectorAll('.code-tab-btn');
+      var codePanels = document.querySelectorAll('.code-panel');
+
+      codeTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var target = tab.getAttribute('data-code-tab');
+          codeTabs.forEach(function (t) {
+            var active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.classList.toggle('bg-slate-800', active);
+            t.classList.toggle('text-cyan-300', active);
+            t.classList.toggle('border-slate-700/80', active);
+            t.classList.toggle('text-slate-400', !active);
+            t.classList.toggle('border-transparent', !active);
+          });
+          codePanels.forEach(function (panel) {
+            panel.classList.toggle('hidden', panel.id !== 'code-panel-' + target);
+          });
+        });
+      });
+
+      // 5. Переключатель Архитектурной Лаборатории (Data Pipeline vs MyBank JVM)
+      var archTabDe = document.getElementById('arch-tab-de');
+      var archTabJvm = document.getElementById('arch-tab-jvm');
+      var archPanelDe = document.getElementById('arch-panel-de');
+      var archPanelJvm = document.getElementById('arch-panel-jvm');
+
+      function switchArchTab(mode) {
+        if (!archPanelDe || !archPanelJvm) return;
+        var isDe = mode === 'de';
+        archPanelDe.classList.toggle('hidden', !isDe);
+        archPanelJvm.classList.toggle('hidden', isDe);
+
+        if (archTabDe && archTabJvm) {
+          archTabDe.className = isDe
+            ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-mono font-medium transition-all bg-white dark:bg-slate-800 text-cyan-700 dark:text-cyan-300 shadow-sm'
+            : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-mono font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+          archTabJvm.className = !isDe
+            ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-mono font-medium transition-all bg-white dark:bg-slate-800 text-violet-700 dark:text-violet-300 shadow-sm'
+            : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-mono font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+        }
+      }
+
+      if (archTabDe) archTabDe.addEventListener('click', function () { switchArchTab('de'); });
+      if (archTabJvm) archTabJvm.addEventListener('click', function () { switchArchTab('jvm'); });
+
+      // 6. Интерактивный инспектор узлов DataEngineerPlatform
+      var deNodeDetails = {
+        airflow: {
+          badge: 'STAGE 01',
+          title: 'Apache Airflow — Оркестрация и сбор данных',
+          desc: 'Регулярные DAG-и запускают сбор сырых данных, контролируют зависимости между шагами и организуют передачу между Python-воркерами и Go-сервисом по gRPC.',
+          tech: 'Python ↔ Go (gRPC) · Docker Compose'
+        },
+        minio: {
+          badge: 'STAGE 02',
+          title: 'MinIO (S3) — Сырой слой хранения (Raw Layer)',
+          desc: 'S3-совместимое объектное хранилище сохраняет исходные выгрузки в неизменном виде, позволяя безопасно перепроигрывать пайплайн при изменении бизнес-логики.',
+          tech: 'S3 API · Immutable Raw Storage'
+        },
+        kafka: {
+          badge: 'STAGE 03',
+          title: 'Apache Kafka — Потоковая шина событий',
+          desc: 'Развязывает продьюсеров и обработчики данных, буферизует всплески нагрузки и гарантирует упорядоченную доставку событий в рамках партиций.',
+          tech: 'Topics · Partitions · JSON Events'
+        },
+        streams: {
+          badge: 'STAGE 04',
+          title: 'Java Kafka Streams — Трансформация и батчинг',
+          desc: 'Потоковый обработчик на Java разбирает события (отлаженная десериализация Jackson), фильтрует аномалии и собирает пачки через BatchingProcessor перед записью в БД.',
+          tech: 'Java · Kafka Streams · BatchingProcessor'
+        },
+        postgres: {
+          badge: 'STAGE 05',
+          title: 'PostgreSQL — Транзакционный OLTP-слой',
+          desc: 'Очищенные данные записываются пачками через JDBC batching, что кратно снижает сетевой overhead по сравнению с одиночными INSERT-запросами.',
+          tech: 'PostgreSQL · JDBC Batching · ACID'
+        },
+        clickhouse: {
+          badge: 'STAGE 06',
+          title: 'ClickHouse + Grafana — Аналитические витрины',
+          desc: 'Колоночное хранилище ClickHouse обслуживает быстрые аналитические агрегации, а Grafana визуализирует метрики конвейера и ключевые показатели в реальном времени.',
+          tech: 'ClickHouse OLAP · Grafana Dashboards'
+        }
+      };
+
+      var deNodes = document.querySelectorAll('.de-node-btn');
+      var deBadge = document.getElementById('de-insp-badge');
+      var deTitle = document.getElementById('de-insp-title');
+      var deDesc = document.getElementById('de-insp-desc');
+      var deTech = document.getElementById('de-insp-tech');
+
+      deNodes.forEach(function (nodeBtn) {
+        nodeBtn.addEventListener('click', function () {
+          var key = nodeBtn.getAttribute('data-de-node');
+          var info = deNodeDetails[key];
+          if (!info) return;
+
+          deNodes.forEach(function (n) {
+            n.classList.remove('node-active-de', 'border-cyan-500/50');
+            n.classList.add('border-slate-200', 'dark:border-slate-800');
+          });
+          nodeBtn.classList.remove('border-slate-200', 'dark:border-slate-800');
+          nodeBtn.classList.add('node-active-de', 'border-cyan-500/50');
+
+          if (deBadge) deBadge.textContent = info.badge;
+          if (deTitle) deTitle.textContent = info.title;
+          if (deDesc) deDesc.textContent = info.desc;
+          if (deTech) deTech.textContent = info.tech;
+        });
+      });
+
+      // 7. Симулятор прохождения запросов в MyBank
+      var simTimers = [];
+      var simLogOutput = document.getElementById('sim-log-output');
+      var simStatusBadge = document.getElementById('sim-status-badge');
+
+      var simulations = {
+        'bloom-reject': {
+          status: '404 NOT FOUND (0 DB HITS)',
+          steps: [
+            { id: 'jvm-step-http', color: 'cyan', log: '[0.05ms] GET /api/v1/accounts/ACC-9999 принят BankController' },
+            { id: 'jvm-step-bloom', color: 'violet', log: '[0.08ms] BloomFilter.mightContain("ACC-9999") -> FALSE (BitSet check O(k))' },
+            { id: 'jvm-step-bloom', color: 'emerald', log: '[0.10ms] Запрос мгновенно отклонён до LRUCache и PostgreSQL — защита от Cache Penetration!' }
+          ]
+        },
+        'lru-hit': {
+          status: '200 OK (CACHE HIT)',
+          steps: [
+            { id: 'jvm-step-http', color: 'cyan', log: '[0.04ms] GET /api/v1/accounts/ACC-1001 принят BankController' },
+            { id: 'jvm-step-bloom', color: 'violet', log: '[0.07ms] BloomFilter.mightContain("ACC-1001") -> MAYBE_PRESENT' },
+            { id: 'jvm-step-lru', color: 'emerald', log: '[0.12ms] LRUCache.get("ACC-1001") [ReentrantLock] -> HIT! Узел поднят в head списка, БД не трогали.' }
+          ]
+        },
+        'idempotent-retry': {
+          status: '200 OK (IDEMPOTENT REPLAY)',
+          steps: [
+            { id: 'jvm-step-http', color: 'cyan', log: '[0.05ms] POST /api/v1/transfers (Idempotency-Key: 9f81c-uuid) — сетевой ретрай клиента' },
+            { id: 'jvm-step-hashmap', color: 'violet', log: '[0.09ms] MyHashMap.get("9f81c-uuid") [ReentrantReadWriteLock.readLock] -> FOUND TransferResult' },
+            { id: 'jvm-step-hashmap', color: 'emerald', log: '[0.11ms] Возвращён сохранённый результат транзакции — повторное списание и обращение к PostgreSQL предотвращены!' }
+          ]
+        }
+      };
+
+      function resetJvmSteps() {
+        simTimers.forEach(function (t) { clearTimeout(t); });
+        simTimers = [];
+        document.querySelectorAll('.jvm-step').forEach(function (el) {
+          el.classList.remove('node-active-jvm', 'border-violet-500/70', 'border-emerald-500/70', 'border-cyan-500/70');
+          el.classList.add('border-slate-200', 'dark:border-slate-800');
+        });
+      }
+
+      document.querySelectorAll('.sim-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-sim');
+          var sim = simulations[key];
+          if (!sim || !simLogOutput) return;
+
+          resetJvmSteps();
+          simLogOutput.innerHTML = '';
+          if (simStatusBadge) {
+            simStatusBadge.textContent = 'RUNNING...';
+            simStatusBadge.className = 'text-amber-400';
+          }
+
+          sim.steps.forEach(function (step, idx) {
+            var timer = setTimeout(function () {
+              var stepEl = document.getElementById(step.id);
+              if (stepEl) {
+                stepEl.classList.remove('border-slate-200', 'dark:border-slate-800');
+                stepEl.classList.add('node-active-jvm', 'border-violet-500/70');
+              }
+
+              var line = document.createElement('div');
+              line.className = idx === sim.steps.length - 1 ? 'text-emerald-300' : 'text-slate-300';
+              line.textContent = '> ' + step.log;
+              simLogOutput.appendChild(line);
+
+              if (idx === sim.steps.length - 1 && simStatusBadge) {
+                simStatusBadge.textContent = sim.status;
+                simStatusBadge.className = 'text-emerald-400';
+              }
+            }, idx * 420);
+            simTimers.push(timer);
+          });
+        });
+      });
+
+      // 8. Фильтр карточек технического стека
+      var stackFilterBtns = document.querySelectorAll('.stack-filter-btn');
+      var stackCards = document.querySelectorAll('.stack-card');
+
+      stackFilterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var filter = btn.getAttribute('data-stack-filter');
+
+          stackFilterBtns.forEach(function (b) {
+            var active = b === btn;
+            b.className = active
+              ? 'stack-filter-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 font-semibold transition-all'
+              : 'stack-filter-btn px-3 py-1.5 rounded-lg text-xs font-mono border border-slate-200 dark:border-slate-800 bg-white dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 hover:border-cyan-500/50 transition-all';
+          });
+
+          stackCards.forEach(function (card) {
+            var cardType = card.getAttribute('data-stack-card');
+            if (filter === 'all' || cardType === filter) {
+              card.classList.remove('opacity-30', 'scale-[0.98]');
+              card.classList.add('opacity-100');
+            } else {
+              card.classList.add('opacity-30', 'scale-[0.98]');
+              card.classList.remove('opacity-100');
+            }
+          });
+        });
+      });
+
+      // 9. Прогресс-бар скролла и подсветка активного раздела
+      var progressBar = document.getElementById('scroll-progress');
+      var sections = document.querySelectorAll('section[id]');
+      var navLinks = document.querySelectorAll('.nav-link');
+
+      function onScroll() {
+        try {
+          var scrollTop = window.scrollY || document.documentElement.scrollTop;
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+          if (progressBar) progressBar.style.width = pct + '%';
+
+          var currentId = '';
+          sections.forEach(function (sec) {
+            var top = sec.offsetTop - 140;
+            if (scrollTop >= top) currentId = sec.id;
+          });
+
+          navLinks.forEach(function (link) {
+            var href = link.getAttribute('href');
+            var active = href === '#' + currentId;
+            link.classList.toggle('text-cyan-600', active);
+            link.classList.toggle('dark:text-cyan-400', active);
+            link.classList.toggle('bg-cyan-500/10', active);
+          });
+        } catch (err) {
+          console.error('Scroll handler error:', err);
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // 10. Плавное появление элементов при скролле (IntersectionObserver с фоллбэком)
+      var reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+        reveals.forEach(function (el) { observer.observe(el); });
+      } else {
+        reveals.forEach(function (el) { el.classList.add('is-visible'); });
+      }
+    })();
+  </script>
+</body>
+</html>
